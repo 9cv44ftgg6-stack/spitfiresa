@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Spitfire S.A. · Ground Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Firebase (opcional) – se não for usado, o código continua a funcionar com dados locais -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+/* =====================================================================
+   TOKENS
+===================================================================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html,body{height:100%;overscroll-behavior-y:contain;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+:root{
+  --bg:#eef2f8; --surface:#ffffff; --surface-2:#f5f8fc; --surface-3:#eaeff7;
+  --text:#101c2e; --text-soft:#5b6b82; --text-faint:#8693a8; --border:#dee5f0;
+  --brand:#d6273c; --brand-ink:#fff; --navy:#16306b;
+  --cyan:#0891b2; --cyan-soft:#e3f6fa;
+  --ok-bg:#e3f8ea; --ok-bd:#1a9d4b; --ok-ink:#0f6b32;
+  --warn-bg:#fdeceb; --warn-bd:#e23b3b; --warn-ink:#b71f1f;
+  --idle-bg:#eaf4fb; --idle-bd:#1f8fd1; --idle-ink:#155a8a;
+  --off-bg:#eef0f4; --off-bd:#8b96a8; --off-ink:#5b6878;
+  --gone-bg:#ece9fb; --gone-bd:#6655d6; --gone-ink:#4a3cb0;
+  --orange-bg:#fff1e0; --orange-bd:#e87a17;
+  --shadow-sm:0 2px 10px rgba(20,30,55,.06); --shadow-md:0 8px 24px rgba(20,30,55,.10);
+  --r-sm:.6rem; --r-md:1rem; --r-lg:1.4rem; --r-pill:999px;
+  --font-display:'Space Grotesk',sans-serif; --font-body:'Inter',-apple-system,sans-serif; --font-mono:'JetBrains Mono',monospace;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+body.dark{
+  --bg:#070b14; --surface:#101826; --surface-2:#0b1120; --surface-3:#16203350;
+  --text:#eef2f8; --text-soft:#94a3b8; --text-faint:#5f6f86; --border:#1f2b40;
+  --brand:#ff4d5e; --brand-ink:#0a0e16; --navy:#7da2ff;
+  --cyan:#37e0ff; --cyan-soft:#0c2a33;
+  --ok-bg:#0e3a22; --ok-bd:#3ad97c; --ok-ink:#7af0aa;
+  --warn-bg:#3d0f10; --warn-bd:#ff5c5c; --warn-ink:#ff9d9d;
+  --idle-bg:#0c2c44; --idle-bd:#3bb6f5; --idle-ink:#8fd6fb;
+  --off-bg:#1b2433; --off-bd:#5e6c82; --off-ink:#9aa6b8;
+  --gone-bg:#211c45; --gone-bd:#8b7bf0; --gone-ink:#bcaff8;
+  --orange-bg:#3a2208; --orange-bd:#ff9b3e;
+  --shadow-sm:0 2px 10px rgba(0,0,0,.35); --shadow-md:0 10px 28px rgba(0,0,0,.45);
+}
+body.high-contrast,body.high-contrast.dark{
+  --bg:#000!important; --surface:#000!important; --surface-2:#000!important; --surface-3:#000!important;
+  --text:#ff0!important; --text-soft:#ff0!important; --text-faint:#ff0!important; --border:#ff0!important;
+  --brand:#ff0!important; --brand-ink:#000!important; --navy:#ff0!important; --cyan:#ff0!important; --cyan-soft:#000!important;
+  --ok-bg:#000!important; --ok-bd:#ff0!important; --ok-ink:#ff0!important;
+  --warn-bg:#000!important; --warn-bd:#ff0!important; --warn-ink:#ff0!important;
+  --idle-bg:#000!important; --idle-bd:#ff0!important; --idle-ink:#ff0!important;
+  --off-bg:#000!important; --off-bd:#ff0!important; --off-ink:#ff0!important;
+  --gone-bg:#000!important; --gone-bd:#ff0!important; --gone-ink:#ff0!important;
+  --orange-bg:#000!important; --orange-bd:#ff0!important;
+  --shadow-sm:none!important; --shadow-md:none!important;
+}
+body.high-contrast *{border-color:#ff0!important;}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}}
+
+body{
+  font-family:var(--font-body); background:var(--bg); min-height:100vh; color:var(--text);
+  font-size:16px; line-height:1.4; transition:background .2s,color .2s;
+  padding-top:var(--safe-t);
+}
+:focus-visible{outline:2px solid var(--cyan); outline-offset:2px; border-radius:.3rem;}
+button{font-family:inherit;}
+
+/* =====================================================================
+   LOGIN
+===================================================================== */
+#login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;position:fixed;inset:0;background:
+  radial-gradient(circle at 20% 0%, rgba(214,39,60,.08), transparent 55%),
+  radial-gradient(circle at 90% 90%, rgba(22,48,107,.10), transparent 55%), var(--bg);
+  z-index:500;padding:1.25rem;}
+#login-wrapper.hidden{display:none;}
+.login-card{background:var(--surface);border-radius:var(--r-lg);padding:2.1rem 1.6rem;max-width:360px;width:100%;border:1px solid var(--border);box-shadow:var(--shadow-md);}
+.brand-badge{width:60px;height:60px;border-radius:50%;background:linear-gradient(145deg,var(--navy),var(--brand));display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:var(--shadow-sm);}
+.brand-icon{width:30px;height:30px;fill:#fff;}
+.brand-wordmark{font-family:var(--font-display);font-weight:700;font-size:1.45rem;text-align:center;letter-spacing:1px;color:var(--text);}
+.brand-sub{text-align:center;font-size:.72rem;color:var(--text-soft);letter-spacing:.4px;margin-top:.15rem;margin-bottom:1.4rem;}
+.field{margin-bottom:1rem;position:relative;}
+.field label{font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft);display:block;margin-bottom:.35rem;font-weight:600;}
+.field input{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.8rem 1rem;color:var(--text);font-size:1rem;outline:none;min-height:48px;}
+.field input:focus{border-color:var(--cyan);}
+.pwd-toggle{position:absolute;right:.5rem;bottom:.45rem;background:none;border:none;font-size:1.05rem;cursor:pointer;min-width:40px;min-height:38px;color:var(--text-soft);}
+.login-msg{color:var(--warn-bd);text-align:center;font-size:.8rem;min-height:1.1rem;margin-bottom:.4rem;font-weight:600;}
+.btn-login{background:var(--brand);border:none;font-weight:700;width:100%;color:#fff;cursor:pointer;margin-top:.3rem;min-height:50px;border-radius:var(--r-sm);font-size:1rem;letter-spacing:.3px;}
+.btn-login:active{opacity:.85;}
+.login-footer{text-align:center;margin-top:1.2rem;font-size:.68rem;color:var(--text-faint);}
+
+/* =====================================================================
+   APP SHELL
+===================================================================== */
+.app{display:none;width:100%;max-width:680px;margin:0 auto;}
+.topbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;
+  padding:.65rem .8rem;background:var(--surface);border-bottom:1px solid var(--border);
+}
+.brand-mini{display:flex;align-items:center;gap:.5rem;}
+.brand-mini-badge{width:30px;height:30px;border-radius:50%;background:linear-gradient(145deg,var(--navy),var(--brand));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brand-mini-badge svg{width:16px;height:16px;fill:#fff;}
+.brand-mini-text{font-family:var(--font-display);font-weight:700;font-size:.92rem;letter-spacing:.5px;color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:.55rem;}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--off-bd);flex-shrink:0;transition:background .3s;}
+.sync-dot.online{background:var(--ok-bd);box-shadow:0 0 0 3px color-mix(in srgb, var(--ok-bd) 25%, transparent);}
+.sync-dot.offline{background:var(--warn-bd);}
+.clock{font-family:var(--font-mono);font-weight:700;font-size:1.05rem;letter-spacing:.5px;color:var(--text);}
+.clock .blink{animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:.25;}}
+.icon-btn{background:var(--surface-2);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;color:var(--text);}
+.icon-btn:active{opacity:.7;}
+
+.subbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .8rem;font-size:.72rem;border-bottom:1px solid var(--border);background:var(--surface);}
+.subbar-date{color:var(--text-soft);text-transform:capitalize;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.profile-pill{font-weight:700;font-size:.7rem;padding:.2rem .55rem;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border);white-space:nowrap;}
+.btn-logout{background:transparent;border:none;color:var(--brand);font-weight:700;font-size:.72rem;cursor:pointer;min-height:30px;padding:0 .3rem;}
+
+.app-body{padding:.8rem .7rem calc(5.4rem + var(--safe-b));}
+.page{display:none;}
+.page.active{display:block;}
+
+/* =====================================================================
+   SEGMENTED SUB-NAV
+===================================================================== */
+.segmented{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-pill);padding:.2rem;margin-bottom:.8rem;gap:.15rem;}
+.segmented button{flex:1;background:transparent;border:none;padding:.5rem .4rem;font-weight:600;font-size:.76rem;color:var(--text-soft);border-radius:var(--r-pill);cursor:pointer;min-height:38px;white-space:nowrap;transition:background .15s,color .15s;}
+.segmented button.active{background:var(--surface);color:var(--brand);box-shadow:var(--shadow-sm);}
+.sub-page{display:none;}
+.sub-page.active{display:block;}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem;}
+.section-title{font-size:1rem;font-weight:700;}
+.section-sub{font-size:.78rem;color:var(--text-soft);font-weight:600;}
+.section-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
+
+/* =====================================================================
+   STAT STRIP (resumo)
+===================================================================== */
+.resumo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-bottom:.8rem;}
+.resumo-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--border);border-radius:var(--r-md);padding:.55rem .3rem;text-align:center;box-shadow:var(--shadow-sm);}
+.resumo-card.stat-tempo{border-top-color:var(--idle-bd);}
+.resumo-card.stat-atrasado{border-top-color:var(--warn-bd);}
+.resumo-card.stat-cancelado{border-top-color:var(--off-bd);}
+.resumo-card.stat-concluido{border-top-color:var(--ok-bd);}
+.resumo-card.stat-partiu{border-top-color:var(--gone-bd);}
+.resumo-icon{display:block;font-size:.85rem;margin-bottom:.1rem;}
+.resumo-valor{font-family:var(--font-mono);font-size:1.2rem;font-weight:700;line-height:1.1;display:block;}
+.resumo-label{font-size:.6rem;letter-spacing:.2px;margin-top:.15rem;color:var(--text-soft);white-space:nowrap;font-weight:600;text-transform:uppercase;}
+
+/* =====================================================================
+   FILTERS
+===================================================================== */
+.filtros-container{display:flex;gap:.35rem;margin-bottom:.75rem;overflow-x:auto;padding-bottom:.15rem;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.filtros-container::-webkit-scrollbar{display:none;}
+.btn-filtro{background:var(--surface);border:1px solid var(--border);font-weight:600;white-space:nowrap;cursor:pointer;color:var(--text);font-size:.75rem;padding:.45rem .75rem;min-height:42px;border-radius:var(--r-pill);flex-shrink:0;}
+.btn-filtro.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+.btn-filtro.secundario{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-ink);}
+.btn-filtro.success{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-ink);}
+.btn-filtro.danger{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-ink);}
+.btn-filtro:disabled{opacity:.5;cursor:default;}
+
+/* =====================================================================
+   FLIGHT CARDS
+===================================================================== */
+.voos-lista{display:flex;flex-direction:column;gap:.55rem;}
+.voo-card{border-radius:var(--r-md);padding:.7rem;cursor:pointer;box-shadow:var(--shadow-sm);border-left:4px solid;background:var(--surface);transition:transform .1s;}
+.voo-card:active{transform:scale(.985);opacity:.93;}
+.voo-card.tempo{border-left-color:var(--idle-bd);}
+.voo-card.atrasado{border-left-color:var(--warn-bd);}
+.voo-card.cancelado{border-left-color:var(--off-bd);}
+.voo-card.concluido{border-left-color:var(--ok-bd);}
+.voo-card.partiu{border-left-color:var(--gone-bd);}
+.voo-card.urgent{box-shadow:0 0 0 2px var(--orange-bd) inset,var(--shadow-sm);}
+.voo-main{display:flex;align-items:center;gap:.6rem;}
+.voo-logo{width:38px;height:38px;background:var(--surface-2);border:1px solid var(--border);border-radius:.7rem;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;color:var(--navy);flex-shrink:0;}
+.voo-info{flex:1;min-width:0;}
+.voo-companhia-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
+.voo-companhia{font-size:.9rem;font-weight:800;line-height:1.25;}
+.voo-meta{font-size:.7rem;color:var(--text-soft);margin-top:.1rem;font-family:var(--font-mono);}
+.voo-meta .dot{opacity:.5;}
+.voo-time-block{text-align:right;flex-shrink:0;}
+.voo-hora{display:block;font-family:var(--font-mono);font-weight:700;font-size:1.05rem;}
+.voo-hora-label{display:block;font-size:.6rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:.3px;}
+.state-chip{display:inline-block;font-size:.6rem;font-weight:700;padding:.15rem .45rem;border-radius:var(--r-pill);background:var(--warn-bd);color:#fff;}
+.voo-footer{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px dashed var(--border);}
+.voo-status-chip{font-family:var(--font-mono);font-weight:700;font-size:.72rem;padding:.25rem .6rem;border-radius:var(--r-pill);}
+.voo-status-chip.tempo{background:var(--idle-bg);color:var(--idle-ink);}
+.voo-status-chip.atrasado{background:var(--warn-bg);color:var(--warn-ink);}
+.voo-status-chip.cancelado{background:var(--off-bg);color:var(--off-ink);}
+.voo-status-chip.concluido{background:var(--ok-bg);color:var(--ok-ink);}
+.voo-status-chip.partiu{background:var(--gone-bg);color:var(--gone-ink);}
+.voo-card.urgent .voo-status-chip{animation:pulseGlow 1.6s ease-in-out infinite;}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,122,23,.0);}50%{box-shadow:0 0 0 5px rgba(232,122,23,.18);}}
+.voo-tempo-chao{font-weight:700;color:var(--brand);font-size:.72rem;font-family:var(--font-mono);}
+
+/* =====================================================================
+   CARDS — CARRINHAS / COLABORADORES
+===================================================================== */
+.carrinha-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.7rem;margin-bottom:.7rem;box-shadow:var(--shadow-sm);}
+.carrinha-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;}
+.carrinha-nome{font-weight:700;font-size:.95rem;}
+.badge{background:var(--surface-2);border:1px solid var(--border);padding:.18rem .55rem;border-radius:var(--r-pill);font-size:.68rem;font-weight:700;}
+.pessoa-lista{display:flex;flex-direction:column;gap:.25rem;margin:.3rem 0;}
+.pessoa-lista-item{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);padding:.3rem .55rem;border-radius:.6rem;font-size:.83rem;gap:.4rem;}
+.pessoa-lista-item .btn-remover{background:transparent;border:none;color:var(--brand);cursor:pointer;font-size:1.05rem;padding:.2rem .3rem;min-height:40px;min-width:40px;flex-shrink:0;}
+.form-adicionar-pessoa{background:var(--surface-2);border:1px solid var(--border);border-radius:.7rem;padding:.5rem;margin:.5rem 0;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;}
+.form-adicionar-pessoa select{flex:1 1 110px;min-width:80px;background:var(--surface);border:1px solid var(--border);border-radius:.5rem;padding:.4rem .5rem;color:var(--text);font-size:.86rem;min-height:42px;}
+.form-adicionar-pessoa .btn-guardar{background:var(--ok-bg);border:1px solid var(--ok-bd);border-radius:.5rem;padding:0 .8rem;font-weight:700;cursor:pointer;color:var(--ok-ink);min-height:42px;}
+.limit-note{font-size:.68rem;color:var(--text-faint);}
+
+.colaborador-item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);padding:.45rem .6rem;border-radius:.7rem;margin-bottom:.4rem;gap:.4rem;box-shadow:var(--shadow-sm);}
+.colaborador-info{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;}
+.colaborador-info strong{font-size:.92rem;}
+.colaborador-info small{color:var(--text-soft);font-size:.72rem;font-family:var(--font-mono);}
+.colaborador-acoes{display:flex;gap:.3rem;}
+.colaborador-acoes .btn-filtro{min-height:38px;padding:.1rem .5rem;}
+
+.registos-diario-carrinha{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.5rem .7rem;margin-bottom:.6rem;box-shadow:var(--shadow-sm);}
+.registos-diario-carrinha .carrinha-titulo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-weight:700;font-size:.92rem;border-bottom:1px solid var(--border);padding-bottom:.3rem;margin-bottom:.3rem;gap:.4rem;}
+.registos-diario-carrinha .carrinha-titulo .left{display:flex;align-items:center;gap:.5rem;}
+.registos-diario-carrinha .carrinha-titulo .count{font-weight:400;font-size:.78rem;color:var(--text-soft);}
+.registro-item{display:flex;justify-content:space-between;align-items:center;font-size:.83rem;padding:.2rem .1rem;border-bottom:1px solid var(--border);}
+.registro-item:last-child{border-bottom:none;}
+.hora{color:var(--text-soft);font-size:.72rem;margin-right:.45rem;font-family:var(--font-mono);}
+
+.resumo-dia{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.7rem;margin-bottom:.7rem;box-shadow:var(--shadow-sm);}
+.resumo-dia .dia-titulo{font-weight:700;font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:.3rem;margin-bottom:.3rem;display:flex;justify-content:space-between;text-transform:capitalize;}
+.resumo-dia .dia-titulo .total{font-weight:600;font-size:.74rem;color:var(--text-soft);text-transform:none;}
+.resumo-dia .resumo-carrinha{margin-top:.5rem;padding-left:.55rem;border-left:3px solid var(--brand);}
+.resumo-dia .resumo-carrinha .carrinha-nome{font-weight:700;font-size:.85rem;color:var(--text-soft);}
+.resumo-dia .resumo-carrinha .pessoa-item{font-size:.83rem;padding:.12rem .1rem;}
+
+.filtro-mes{display:flex;gap:.5rem;align-items:center;margin-bottom:.6rem;flex-wrap:wrap;}
+.filtro-mes label{font-weight:600;font-size:.8rem;color:var(--text-soft);}
+.filtro-mes select{background:var(--surface);border:1px solid var(--border);border-radius:.6rem;padding:.4rem .6rem;color:var(--text);min-height:42px;font-size:.85rem;}
+.chart-container{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:.8rem;}
+.chart-box{flex:1 1 200px;max-width:300px;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.6rem;box-shadow:var(--shadow-sm);}
+
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--text-soft);font-size:.85rem;}
+.empty-state .emoji{font-size:1.8rem;display:block;margin-bottom:.4rem;}
+.sync-state{text-align:center;padding:1.4rem 1rem;color:var(--text-faint);font-size:.78rem;}
+
+/* =====================================================================
+   CONTACTOS
+===================================================================== */
+.emergency-card{background:linear-gradient(135deg,var(--brand),#a3182a);border-radius:var(--r-lg);padding:.9rem 1rem;margin-bottom:1rem;box-shadow:var(--shadow-md);color:#fff;display:flex;align-items:center;gap:.7rem;text-decoration:none;}
+.emergency-card .contact-icon{font-size:1.5rem;}
+.emergency-card .contact-label{font-weight:700;font-size:.8rem;flex:1;color:#fff!important;}
+.emergency-card .contact-number{font-family:var(--font-mono);font-weight:800;font-size:1.05rem;color:#fff!important;}
+.contact-grid{display:grid;grid-template-columns:1fr;gap:.5rem;}
+.contact-item{display:flex;align-items:center;gap:.6rem;background:var(--surface);border:1px solid var(--border);padding:.65rem .75rem;border-radius:var(--r-md);font-size:.82rem;cursor:pointer;text-decoration:none;color:inherit;min-height:48px;box-shadow:var(--shadow-sm);}
+.contact-item:active{background:var(--surface-2);}
+.contact-icon{font-size:1.1rem;}
+.contact-label{font-weight:700;color:var(--text-soft);flex:1;}
+.contact-number{font-weight:700;font-family:var(--font-mono);font-size:.85rem;color:var(--text);}
+.contact-input{background:var(--surface-2);border:1px solid var(--cyan);border-radius:.5rem;padding:.3rem .5rem;color:var(--text);width:auto;min-width:110px;font-family:var(--font-mono);min-height:38px;font-size:.85rem;}
+
+/* =====================================================================
+   BOTTOM NAV
+===================================================================== */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:var(--surface);border-top:1px solid var(--border);padding:.3rem .3rem calc(.3rem + var(--safe-b));max-width:680px;margin:0 auto;box-shadow:0 -4px 16px rgba(20,30,55,.06);}
+.nav-tab{flex:1;background:transparent;border:none;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem .1rem;cursor:pointer;color:var(--text-soft);border-radius:var(--r-md);min-height:54px;}
+.nav-tab .nav-icon{font-size:1.25rem;}
+.nav-tab .nav-label{font-size:.62rem;font-weight:700;letter-spacing:.2px;}
+.nav-tab.active{color:var(--brand);background:color-mix(in srgb, var(--brand) 10%, transparent);}
+.nav-tab:active{opacity:.7;}
+
+/* =====================================================================
+   MODALS / SHEETS
+===================================================================== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,14,22,.55);z-index:999;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:var(--surface);border-radius:var(--r-lg);max-width:420px;width:100%;padding:1.4rem;box-shadow:var(--shadow-md);border:1px solid var(--border);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.modal-box h3{margin-bottom:.6rem;font-size:1.02rem;}
+.modal-box label{display:block;font-weight:600;margin-bottom:.25rem;color:var(--text-soft);font-size:.82rem;}
+.modal-box input,.modal-box textarea,.modal-box select{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:.6rem;padding:.55rem .6rem;color:var(--text);font-size:.92rem;margin-bottom:.55rem;min-height:46px;}
+.modal-box textarea{min-height:130px;resize:vertical;font-family:var(--font-mono);font-size:.8rem;white-space:pre-wrap;}
+.modal-box .btn-group{display:flex;gap:.5rem;margin-top:.6rem;justify-content:flex-end;}
+.modal-box .btn-group button{padding:.55rem 1.05rem;border-radius:.6rem;border:none;font-weight:700;cursor:pointer;min-height:46px;font-size:.88rem;}
+.btn-cancel{background:var(--surface-2);color:var(--text);}
+.btn-confirm{background:var(--brand);color:#fff;}
+.btn-confirm.btn-danger{background:var(--warn-bd);}
+.btn-copy{background:var(--ok-bg);border:1px solid var(--ok-bd);color:var(--ok-ink);}
+.error-text{color:var(--warn-bd);font-size:.78rem;margin-top:-.3rem;margin-bottom:.5rem;font-weight:600;min-height:1rem;}
+
+@media (max-width:600px){
+  .modal-overlay{align-items:flex-end;padding:0;}
+  .modal-box{border-radius:1.4rem 1.4rem 0 0;max-height:85vh;width:100%;max-width:100%;padding:1.2rem 1.2rem calc(1.2rem + var(--safe-b));animation:sheetUp .22s ease-out;}
+}
+@keyframes sheetUp{from{transform:translateY(16px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+
+/* flight detail modal content */
+.detalhe-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem;}
+.detalhe-head .voo-logo{width:44px;height:44px;font-size:.9rem;}
+.detalhe-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+.detalhe-row:last-of-type{border-bottom:none;}
+.detalhe-row .label{color:var(--text-soft);}
+.detalhe-row .value{font-weight:700;font-family:var(--font-mono);}
+
+/* settings sheet */
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem 0;border-bottom:1px solid var(--border);}
+.settings-row:last-of-type{border-bottom:none;}
+.settings-label{font-size:.85rem;font-weight:600;}
+.switch{width:46px;height:26px;border-radius:var(--r-pill);background:var(--surface-3);border:1px solid var(--border);position:relative;cursor:pointer;flex-shrink:0;}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--text-faint);transition:transform .18s,background .18s;}
+.switch.on{background:var(--brand);border-color:var(--brand);}
+.switch.on::after{transform:translateX(20px);background:#fff;}
+.settings-footer{text-align:center;font-size:.68rem;color:var(--text-faint);margin-top:1rem;}
+
+/* =====================================================================
+   TOASTS
+===================================================================== */
+.toast-container{position:fixed;top:calc(var(--safe-t) + .6rem);left:0;right:0;z-index:1100;display:flex;flex-direction:column;align-items:center;gap:.4rem;pointer-events:none;padding:0 1rem;}
+.toast{background:var(--text);color:var(--bg);font-size:.82rem;font-weight:600;padding:.6rem 1rem;border-radius:var(--r-pill);box-shadow:var(--shadow-md);opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;max-width:90%;text-align:center;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.toast-success{background:var(--ok-bd);color:#06210f;}
+.toast.toast-error{background:var(--warn-bd);color:#fff;}
+
+@media (min-width:640px){
+  .resumo-grid{grid-template-columns:repeat(6,1fr);}
+  .resumo-valor{font-size:1.05rem;}
+  .contact-grid{grid-template-columns:1fr 1fr;}
+  .voo-companhia{font-size:.95rem;}
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="icon-plane" viewBox="0 0 24 24"><path d="M22 12l-8-3-1-6-2 .5.6 5.8L4 11l-2 1.2 7.8 1.7L8 20l1.8.7 3-5.4 4 4.2 1.6-.6-1.4-5.6L22 12z"/></symbol>
+</svg>
+
+<div id="toast-container"></div>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-wrapper">
+  <div class="login-card">
+    <div class="brand-badge"><svg class="brand-icon"><use href="#icon-plane"/></svg></div>
+    <div class="brand-wordmark">SPITFIRE S.A.</div>
+    <div class="brand-sub">Ground Ops · Aeroporto Humberto Delgado</div>
+    <div class="field">
+      <label for="usr">Utilizador</label>
+      <input type="text" id="usr" autocomplete="username" autocapitalize="off" placeholder="spitfire ou spitfireadmin">
+    </div>
+    <div class="field">
+      <label for="pwd">Senha</label>
+      <input type="password" id="pwd" autocomplete="current-password">
+      <button type="button" class="pwd-toggle" id="pwd-toggle" onclick="alternarVisibilidadeSenha()" aria-label="Mostrar senha">👁️</button>
+    </div>
+    <div id="msg" class="login-msg"></div>
+    <button class="btn-login" onclick="doLogin()">Entrar</button>
+    <div class="login-footer">criado por Filipe Moura</div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand-mini">
+      <div class="brand-mini-badge"><svg><use href="#icon-plane"/></svg></div>
+      <span class="brand-mini-text">SPITFIRE</span>
+    </div>
+    <div class="topbar-right">
+      <span class="sync-dot" id="sync-dot" title="A ligar..."></span>
+      <time class="clock" id="relogio">--:--</time>
+      <button class="icon-btn" onclick="abrirSettings()" aria-label="Definições">⚙️</button>
+    </div>
+  </header>
+  <div class="subbar">
+    <span class="subbar-date" id="data-hoje"></span>
+    <span class="profile-pill" id="perfil-usuario"></span>
+    <button class="btn-logout" onclick="doLogout()">Sair</button>
+  </div>
+
+  <div class="app-body">
+    <!-- PÁGINA VOOS -->
+    <div class="page active" id="page-voos">
+      <div class="resumo-grid">
+        <div class="resumo-card"><span class="resumo-icon">📋</span><span class="resumo-valor" id="total-voos">0</span><span class="resumo-label">Total</span></div>
+        <div class="resumo-card stat-tempo"><span class="resumo-icon">✅</span><span class="resumo-valor" id="ontime-count">0</span><span class="resumo-label">A tempo</span></div>
+        <div class="resumo-card stat-atrasado"><span class="resumo-icon">⚠️</span><span class="resumo-valor" id="delayed-count">0</span><span class="resumo-label">Atras.</span></div>
+        <div class="resumo-card stat-cancelado"><span class="resumo-icon">❌</span><span class="resumo-valor" id="cancelled-count">0</span><span class="resumo-label">Canc.</span></div>
+        <div class="resumo-card stat-concluido"><span class="resumo-icon">🛬</span><span class="resumo-valor" id="concluido-count">0</span><span class="resumo-label">Chegada</span></div>
+        <div class="resumo-card stat-partiu"><span class="resumo-icon">✈️</span><span class="resumo-valor" id="partiu-count">0</span><span class="resumo-label">Partiu</span></div>
+      </div>
+      <div class="filtros-container">
+        <button class="btn-filtro active" onclick="filtrarVoos('todos', this)">Todos</button>
+        <button class="btn-filtro" onclick="filtrarVoos('tempo', this)">A Tempo</button>
+        <button class="btn-filtro" onclick="filtrarVoos('atrasado', this)">Atrasados</button>
+        <button class="btn-filtro" onclick="filtrarVoos('cancelado', this)">Cancelados</button>
+        <button class="btn-filtro" onclick="filtrarVoos('concluido', this)">Chegada</button>
+        <button class="btn-filtro" onclick="filtrarVoos('partiu', this)">Partidos</button>
+      </div>
+      <div class="voos-lista" id="voos-lista"></div>
+    </div>
+
+    <!-- PÁGINA LIMPEZA -->
+    <div class="page" id="page-limpeza">
+      <div class="segmented">
+        <button class="sub-nav-tab active" data-tab="equipas" onclick="mudarSubTab('equipas', this, 'limpeza')">🧹 Equipas</button>
+        <button class="sub-nav-tab" data-tab="diario" onclick="mudarSubTab('diario', this, 'limpeza')">📅 Diário</button>
+        <button class="sub-nav-tab" data-tab="resumo" onclick="mudarSubTab('resumo', this, 'limpeza')">📊 Resumo</button>
+      </div>
+
+      <div class="sub-page active" id="sub-equipas">
+        <div class="section-head">
+          <span class="section-sub">Carrinhas: <strong id="total-carrinhas">0</strong></span>
+          <div class="section-actions" id="btn-adicionar-carrinha-container"></div>
+        </div>
+        <div id="carrinhas-container"></div>
+      </div>
+
+      <div class="sub-page" id="sub-diario">
+        <div class="section-head">
+          <span class="section-title">Registo de hoje</span>
+          <div class="section-actions"><button class="btn-filtro secundario" id="btn-copiar-todas" onclick="copiarDiarioCompleto()">📋 Copiar tudo</button></div>
+        </div>
+        <div id="registos-diario-container"></div>
+      </div>
+
+      <div class="sub-page" id="sub-resumo">
+        <div class="section-head"><span class="section-title">Histórico diário</span></div>
+        <div id="resumo-container"></div>
+      </div>
+    </div>
+
+    <!-- PÁGINA COLABORADORES -->
+    <div class="page" id="page-colaboradores">
+      <div class="segmented">
+        <button class="sub-nav-tab active" data-tab="colaboradores" onclick="mudarSubTab('colaboradores', this, 'colaboradores')">👥 Equipa</button>
+        <button class="sub-nav-tab" data-tab="mensal" onclick="mudarSubTab('mensal', this, 'colaboradores')">📊 Mensal</button>
+      </div>
+
+      <div class="sub-page active" id="sub-colaboradores">
+        <div class="section-head">
+          <span class="section-title">Colaboradores</span>
+          <div class="section-actions" id="btn-adicionar-colaborador-container">
+            <button class="btn-filtro" onclick="abrirModalAdicionarColaborador()">+ Adicionar</button>
+          </div>
+        </div>
+        <div id="colaboradores-container"></div>
+      </div>
+
+      <div class="sub-page" id="sub-mensal">
+        <div class="filtro-mes">
+          <label for="mes-select">Mês</label>
+          <select id="mes-select" onchange="atualizarGraficosMensais()"></select>
+          <label for="pessoa-select-mensal">Colaborador</label>
+          <select id="pessoa-select-mensal" onchange="atualizarGraficosMensais()"><option value="todas">Todas</option></select>
+        </div>
+        <div class="chart-container">
+          <div class="chart-box"><canvas id="chart-aeronaves-mensal"></canvas></div>
+          <div class="chart-box"><canvas id="chart-funcoes-mensal"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PÁGINA CONTACTOS -->
+    <div class="page" id="page-contactos">
+      <a class="emergency-card" id="emergency-contact"></a>
+      <div class="section-head">
+        <span class="section-title">📇 Contactos da operação</span>
+        <div class="section-actions">
+          <button class="btn-filtro" id="btn-editar-contactos" onclick="entrarModoEdicao()">✏️ Editar</button>
+          <button class="btn-filtro success" id="btn-guardar-contactos" style="display:none;" onclick="sairModoEdicao()">💾 Guardar</button>
+        </div>
+      </div>
+      <div class="contact-grid" id="contact-grid"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" onclick="mudarPagina('voos', this)"><span class="nav-icon">✈️</span><span class="nav-label">Voos</span></button>
+    <button class="nav-tab" onclick="mudarPagina('limpeza', this)"><span class="nav-icon">🧹</span><span class="nav-label">Limpeza</span></button>
+    <button class="nav-tab" onclick="mudarPagina('colaboradores', this)"><span class="nav-icon">👥</span><span class="nav-label">Equipa</span></button>
+    <button class="nav-tab" onclick="mudarPagina('contactos', this)"><span class="nav-icon">📞</span><span class="nav-label">Contactos</span></button>
+  </nav>
+
+  <!-- MODAIS -->
+  <div class="modal-overlay" id="modal-carrinha">
+    <div class="modal-box">
+      <h3>➕ Adicionar Carrinha</h3>
+      <label for="input-numero-carrinha">Número da carrinha</label>
+      <input type="number" id="input-numero-carrinha" placeholder="Ex: 5" min="1" step="1" inputmode="numeric">
+      <div class="error-text" id="erro-numero-carrinha"></div>
+      <div class="btn-group">
+        <button class="btn-cancel" onclick="fecharModalCarrinha()">Cancelar</button>
+        <button class="btn-confirm" onclick="guardarCarrinha()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-colaborador">
+    <div class="modal-box">
+      <h3 id="modal-colaborador-titulo">➕ Adicionar Colaborador</h3>
+      <input type="hidden" id="edit-colaborador-id">
+      <label for="input-col-nome">Nome</label>
+      <input type="text" id="input-col-nome" placeholder="Nome completo">
+      <label for="input-col-data">Data de entrada</label>
+      <input type="date" id="input-col-data">
+      <label for="input-col-hora-inicio">Hora de início</label>
+      <input type="time" id="input-col-hora-inicio">
+      <label for="input-col-hora-fim">Hora de fim</label>
+      <input type="time" id="input-col-hora-fim">
+      <div class="error-text" id="erro-colaborador"></div>
+      <div class="btn-group">
+        <button class="btn-cancel" onclick="fecharModalColaborador()">Cancelar</button>
+        <button class="btn-confirm" onclick="guardarColaborador()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-copiar">
+    <div class="modal-box">
+      <h3 id="modal-copiar-titulo">📋 Copiar Registo</h3>
+      <textarea id="modal-copiar-texto" readonly></textarea>
+      <div class="btn-group">
+        <button class="btn-cancel" onclick="fecharModalCopiar()">Fechar</button>
+        <button class="btn-copy" onclick="copiarTextoClipboard()">📋 Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal-box">
+      <h3 id="confirm-titulo">Confirmar</h3>
+      <p id="confirm-texto" style="color:var(--text-soft);font-size:.85rem;margin:.3rem 0 .9rem;"></p>
+      <div class="btn-group">
+        <button class="btn-cancel" onclick="resolverConfirm(false)">Cancelar</button>
+        <button class="btn-confirm" id="confirm-btn-ok" onclick="resolverConfirm(true)">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-voo">
+    <div class="modal-box" id="modal-voo-box"></div>
+  </div>
+
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-box">
+      <h3>⚙️ Definições</h3>
+      <div class="settings-row">
+        <span class="settings-label">Aparência</span>
+      </div>
+      <div class="segmented" style="margin-bottom:.9rem;">
+        <button class="tema-opcao" data-modo="light" onclick="definirTema('light')">☀️ Claro</button>
+        <button class="tema-opcao" data-modo="dark" onclick="definirTema('dark')">🌙 Escuro</button>
+        <button class="tema-opcao" data-modo="contrast" onclick="definirTema('contrast')">🔆 Contraste</button>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">🔔 Som ao chegar voo</span>
+        <button class="switch" id="switch-som" onclick="alternarSom()" aria-label="Alternar som de alertas"></button>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">🔕 Notificações no navegador</span>
+        <button class="btn-filtro" id="btn-notif" onclick="pedirPermissaoNotificacoes()">Ativar</button>
+      </div>
+      <div class="btn-group"><button class="btn-cancel" onclick="fecharSettings()">Fechar</button></div>
+      <div class="settings-footer">Spitfire S.A. · Ground Ops · criado por Filipe Moura</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =====================================================================
+//  CONFIGURAÇÃO DO FIREBASE – SUBSTITUIR PELAS SUAS CREDENCIAIS
+//  (Se não quiser usar Firebase, pode comentar estas linhas e o código
+//   continuará a funcionar com dados locais.)
+// =====================================================================
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+  projectId: "SEU_PROJETO",
+  storageBucket: "SEU_PROJETO.appspot.com",
+  messagingSenderId: "SEU_SENDER_ID",
+  appId: "SEU_APP_ID"
+};
+
+let firebaseInicializado = false;
+try {
+  firebase.initializeApp(firebaseConfig);
+  firebaseInicializado = true;
+} catch (e) {
+  console.warn("Firebase não inicializado (credenciais em falta ou inválidas). A app funcionará apenas com dados locais.", e);
+}
+const db = firebaseInicializado ? firebase.database() : null;
+
+// =====================================================================
+//  UTILITÁRIOS DE UI — toasts, confirmação, escape de HTML
+// =====================================================================
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text == null ? '' : text;
+  return div.innerHTML;
+}
+
+function toast(msg, tipo = 'info', dur = 2600) {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast toast-${tipo}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 250);
+  }, dur);
+}
+
+let _confirmResolve = null;
+function confirmar(texto, titulo = 'Confirmar', destrutivo = true) {
+  return new Promise(resolve => {
+    _confirmResolve = resolve;
+    document.getElementById('confirm-titulo').textContent = titulo;
+    document.getElementById('confirm-texto').textContent = texto;
+    document.getElementById('confirm-btn-ok').className = destrutivo ? 'btn-confirm btn-danger' : 'btn-confirm';
+    document.getElementById('modal-confirm').classList.add('active');
+  });
+}
+function resolverConfirm(valor) {
+  document.getElementById('modal-confirm').classList.remove('active');
+  if (_confirmResolve) { _confirmResolve(valor); _confirmResolve = null; }
+}
+
+// =====================================================================
+//  LOGIN / SESSÃO
+// =====================================================================
+let userRole = 'viewer';
+
+function alternarVisibilidadeSenha() {
+  const pwd = document.getElementById('pwd');
+  const btn = document.getElementById('pwd-toggle');
+  const oculto = pwd.type === 'password';
+  pwd.type = oculto ? 'text' : 'password';
+  btn.textContent = oculto ? '🙈' : '👁️';
+  btn.setAttribute('aria-label', oculto ? 'Ocultar senha' : 'Mostrar senha');
+}
+
+function doLogin() {
+  const u = document.getElementById('usr').value.trim();
+  const p = document.getElementById('pwd').value.trim();
+  const msg = document.getElementById('msg');
+
+  // Validação de campos vazios
+  if (!u || !p) {
+    msg.innerText = 'Preencha o utilizador e a senha.';
+    return;
+  }
+
+  // Login insensível a maiúsculas/minúsculas
+  const userLower = u.toLowerCase();
+  if (userLower === 'spitfire' && p === '12345') {
+    userRole = 'viewer';
+    sessionStorage.setItem('loggedIn', 'true');
+    sessionStorage.setItem('userRole', 'viewer');
+    msg.innerText = '';
+    iniciarApp();
+  } else if (userLower === 'spitfireadmin' && p === '54321') {
+    userRole = 'admin';
+    sessionStorage.setItem('loggedIn', 'true');
+    sessionStorage.setItem('userRole', 'admin');
+    msg.innerText = '';
+    iniciarApp();
+  } else {
+    msg.innerText = 'Credenciais inválidas. Verifique o utilizador e a senha.';
+  }
+}
+
+function atualizarPerfil() {
+  const el = document.getElementById('perfil-usuario');
+  if (!el) return;
+  el.textContent = userRole === 'admin' ? '⚙️ Admin' : '👤 Visualizador';
+  el.style.color = userRole === 'admin' ? 'var(--brand)' : 'var(--text)';
+}
+
+function doLogout() {
+  clearInterval(intervalRelogio); clearInterval(intervalTempo);
+  sessionStorage.removeItem('loggedIn');
+  sessionStorage.removeItem('userRole');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-wrapper').classList.remove('hidden');
+  document.getElementById('usr').value = '';
+  document.getElementById('pwd').value = '';
+  document.getElementById('msg').innerText = '';
+}
+
+function checkSession() {
+  const logged = sessionStorage.getItem('loggedIn');
+  const role = sessionStorage.getItem('userRole');
+  if (logged === 'true') {
+    userRole = role || 'viewer';
+    iniciarApp();
+  }
+}
+
+// =====================================================================
+//  NAVEGAÇÃO
+// =====================================================================
+function mudarPagina(pagina, el) {
+  document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${pagina}`).classList.add('active');
+  const subAtiva = document.querySelector(`#page-${pagina} .sub-nav-tab.active`);
+  if (subAtiva) {
+    atualizarSubTab(subAtiva.getAttribute('data-tab'), pagina === 'limpeza' ? 'limpeza' : 'colaboradores');
+  } else {
+    const primeira = document.querySelector(`#page-${pagina} .sub-nav-tab`);
+    if (primeira) primeira.click();
+  }
+}
+
+function mudarSubTab(tab, el, page) {
+  const parent = el.closest('.page');
+  parent.querySelectorAll('.sub-nav-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  parent.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`sub-${tab}`).classList.add('active');
+  atualizarSubTab(tab, page);
+}
+
+function atualizarSubTab(tab, page) {
+  if (tab === 'equipas') renderizarCarrinhas();
+  else if (tab === 'diario') atualizarRegistoDiario();
+  else if (tab === 'resumo') renderizarResumo();
+  else if (tab === 'colaboradores') renderizarColaboradores();
+  else if (tab === 'mensal') { preencherSelectPessoasMensal(); atualizarGraficosMensais(); }
+}
+
+// =====================================================================
+//  VOOS
+// =====================================================================
+const VOOS_FIXOS = [
+  { num: 'LA704', iata: 'LA', comp: 'LATAM Airlines', ac: 'B777-300', horario: '06:15', estadoBase: 'tempo' },
+  { num: 'DT671', iata: 'DT', comp: 'TAAG Angola', ac: 'B777-200', horario: '08:45', estadoBase: 'tempo' },
+  { num: 'AA196', iata: 'AA', comp: 'American Airlines', ac: 'B787-9', horario: '10:20', estadoBase: 'tempo' },
+  { num: 'EY063', iata: 'EY', comp: 'Etihad Airways', ac: 'B787-9', horario: '10:45', estadoBase: 'tempo' },
+  { num: 'AC354', iata: 'AC', comp: 'Air Canada', ac: 'B787-8', horario: '11:05', estadoBase: 'atrasado' },
+  { num: 'LA706', iata: 'LA', comp: 'LATAM Airlines', ac: 'B777-300', horario: '14:30', estadoBase: 'atrasado' },
+  { num: 'W67890', iata: 'W6', comp: 'World2Fly', ac: 'A330-900', horario: '16:15', estadoBase: 'cancelado' },
+  { num: 'TK1756', iata: 'TK', comp: 'Turkish Airlines', ac: 'A321neo', horario: '19:40', estadoBase: 'atrasado' },
+  { num: 'AC356', iata: 'AC', comp: 'Air Canada', ac: 'B787-9', horario: '20:50', estadoBase: 'tempo' },
+  { num: 'VR801', iata: 'VR', comp: 'Cabo Verde Airlines', ac: 'B737-8', horario: '21:20', estadoBase: 'tempo' },
+  { num: 'IB7J01', iata: 'I2', comp: 'Iberojet', ac: 'A350-900', horario: '23:10', estadoBase: 'tempo' }
+];
+
+let voosAtuais = [], filtroAtual = 'todos';
+let intervalRelogio = null, intervalTempo = null;
+let notificacoesPermitidas = false, notificacoesEnviadas = {};
+let audioAtivo = localStorage.getItem('som') !== '0';
+
+function horaParaMin(h) { if (!h) return 0; const [hh, mm] = h.split(':'); return parseInt(hh) * 60 + parseInt(mm); }
+
+function determinarEstado(estadoBase, horario) {
+  if (estadoBase === 'cancelado') return 'cancelado';
+  const agora = new Date();
+  const [h, m] = horario.split(':');
+  const dataChegada = new Date(agora);
+  dataChegada.setHours(parseInt(h), parseInt(m), 0);
+  const diffMin = Math.round((agora - dataChegada) / 60000);
+  if (diffMin < 0) return estadoBase === 'atrasado' ? 'atrasado' : 'tempo';
+  if (diffMin < 120) return 'concluido';
+  return 'partiu';
+}
+
+function formatarTempoChao(diff, estado) {
+  if (diff < 0) return '';
+  const prefixo = estado === 'concluido' ? 'No solo:' : 'Ficou no solo:';
+  if (diff < 60) return `${prefixo} ${diff} min`;
+  const horas = Math.floor(diff / 60);
+  const minutos = diff % 60;
+  return minutos === 0 ? `${prefixo} ${horas}h` : `${prefixo} ${horas}h${minutos}m`;
+}
+
+function construirListas() {
+  voosAtuais = VOOS_FIXOS.map(v => ({ ...v, chegada: v.horario, estado: determinarEstado(v.estadoBase, v.horario), tempoChaoFinal: null }));
+}
+
+function refreshUI() {
+  voosAtuais = voosAtuais.map(v => {
+    const original = VOOS_FIXOS.find(f => f.num === v.num);
+    const novoEstado = determinarEstado(original?.estadoBase || 'tempo', v.chegada);
+    let tempoChaoFinal = v.tempoChaoFinal;
+    if (v.estado === 'concluido' && novoEstado === 'partiu') {
+      const agora = new Date();
+      const [h, m] = v.chegada.split(':');
+      const dataChegada = new Date(agora);
+      dataChegada.setHours(parseInt(h), parseInt(m), 0);
+      tempoChaoFinal = Math.round((agora - dataChegada) / 60000);
+    }
+    return { ...v, estado: novoEstado, tempoChaoFinal };
+  });
+  renderVoos();
+  atualizarResumo();
+  verificarNotificacoesEUrgencia();
+}
+
+async function pedirPermissaoNotificacoes() {
+  if (!('Notification' in window)) { atualizarBotaoNotif(); return; }
+  if (Notification.permission === 'granted') {
+    notificacoesPermitidas = true;
+  } else if (Notification.permission !== 'denied') {
+    const permissao = await Notification.requestPermission();
+    notificacoesPermitidas = permissao === 'granted';
+  }
+  atualizarBotaoNotif();
+}
+
+function atualizarBotaoNotif() {
+  const btn = document.getElementById('btn-notif');
+  if (!btn) return;
+  if (!('Notification' in window)) { btn.textContent = 'Não suportado'; btn.disabled = true; return; }
+  if (Notification.permission === 'granted') { btn.textContent = '✅ Ativado'; btn.disabled = true; }
+  else if (Notification.permission === 'denied') { btn.textContent = 'Bloqueado'; btn.disabled = true; }
+  else { btn.textContent = 'Ativar'; btn.disabled = false; }
+}
+
+function reproduzirSom() {
+  if (!audioAtivo) return;
+  const agora = Date.now();
+  if (agora - reproduzirSom._ultimo < 10000) return;
+  reproduzirSom._ultimo = agora;
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    oscillator.connect(gain);
+    gain.connect(audioCtx.destination);
+    oscillator.frequency.value = 880;
+    gain.gain.value = 0.3;
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 1);
+    oscillator.stop(audioCtx.currentTime + 0.8);
+  } catch (e) { /* áudio não suportado neste dispositivo */ }
+}
+reproduzirSom._ultimo = 0;
+
+function verificarNotificacoesEUrgencia() {
+  if (!notificacoesPermitidas) return;
+  const agora = new Date();
+  voosAtuais.forEach(voo => {
+    if (voo.estado !== 'tempo' && voo.estado !== 'atrasado') return;
+    const [h, m] = voo.chegada.split(':');
+    const dataChegada = new Date(agora);
+    dataChegada.setHours(parseInt(h), parseInt(m), 0);
+    const diffMin = Math.round((dataChegada - agora) / 60000);
+    if (diffMin <= 0) return;
+    const chave = voo.num;
+    if (!notificacoesEnviadas[chave]) notificacoesEnviadas[chave] = [];
+    const marcos = [[5, 'Chegada em {m} minutos! Prepare a equipa.'], [15, 'Chegada em {m} minutos. Iniciar preparação.'], [30, 'Chegada em {m} minutos. Atenção!']];
+    for (const [limite, texto] of marcos) {
+      if (diffMin <= limite && !notificacoesEnviadas[chave].includes(limite)) {
+        new Notification(`✈️ Voo ${voo.num} (${voo.comp})`, { body: texto.replace('{m}', diffMin) });
+        notificacoesEnviadas[chave].push(limite);
+        if (limite <= 15) reproduzirSom();
+        break;
+      }
+    }
+  });
+}
+
+function renderVoos() {
+  const container = document.getElementById('voos-lista');
+  if (!container) return;
+  if (!voosAtuais.length) { container.innerHTML = '<div class="empty-state"><span class="emoji">🛫</span>Sem voos carregados.</div>'; return; }
+
+  const agora = new Date();
+  let filtrados = [...voosAtuais].sort((a, b) => horaParaMin(a.chegada) - horaParaMin(b.chegada));
+  if (filtroAtual !== 'todos') filtrados = filtrados.filter(v => v.estado === filtroAtual);
+  if (!filtrados.length) { container.innerHTML = '<div class="empty-state"><span class="emoji">🔍</span>Nenhum voo com este estado.</div>'; return; }
+
+  container.innerHTML = filtrados.map(v => {
+    let estadoTexto = '', tempoChao = '', minutosRest = 999;
+    const [h, m] = v.chegada.split(':');
+    const dataChegada = new Date(agora);
+    dataChegada.setHours(parseInt(h), parseInt(m), 0);
+    const diff = Math.round((agora - dataChegada) / 60000);
+
+    switch (v.estado) {
+      case 'tempo':
+      case 'atrasado': {
+        const falta = diff < 0 ? -diff : diff;
+        const horasTxt = falta < 60 ? `${falta} min` : `${Math.floor(falta / 60)}h${falta % 60 > 0 ? (falta % 60) + 'm' : ''}`;
+        estadoTexto = diff < 0 ? `⏱️ ${horasTxt}` : `⏱️ ${horasTxt} atrasado`;
+        minutosRest = falta;
+        break;
+      }
+      case 'cancelado':
+        estadoTexto = '❌ Cancelado';
+        break;
+      case 'concluido':
+        estadoTexto = '🛬 Chegada';
+        if (diff >= 0) tempoChao = formatarTempoChao(diff, 'concluido');
+        break;
+      case 'partiu':
+        estadoTexto = '✈️ Partiu';
+        if (v.tempoChaoFinal !== null && v.tempoChaoFinal >= 0) tempoChao = formatarTempoChao(v.tempoChaoFinal, 'partiu');
+        else if (diff >= 0) tempoChao = formatarTempoChao(diff, 'partiu');
+        break;
+    }
+
+    const urgentClass = (minutosRest <= 30 && minutosRest > 0) ? 'urgent' : '';
+    const chipHtml = v.estado === 'atrasado' ? '<span class="state-chip">Atrasado</span>' : '';
+
+    return `
+      <div class="voo-card ${v.estado} ${urgentClass}" onclick="abrirDetalheVoo('${v.num}')">
+        <div class="voo-main">
+          <div class="voo-logo">${v.iata}</div>
+          <div class="voo-info">
+            <div class="voo-companhia-row"><span class="voo-companhia">${escapeHtml(v.comp)}</span>${chipHtml}</div>
+            <div class="voo-meta">${v.num} <span class="dot">·</span> ${v.ac}</div>
+          </div>
+          <div class="voo-time-block">
+            <span class="voo-hora">${v.chegada}</span>
+            <span class="voo-hora-label">chegada</span>
+          </div>
+        </div>
+        <div class="voo-footer">
+          <span class="voo-status-chip ${v.estado}">${estadoTexto}</span>
+          ${tempoChao ? `<span class="voo-tempo-chao">${tempoChao}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function abrirDetalheVoo(num) {
+  const v = voosAtuais.find(x => x.num === num);
+  if (!v) return;
+  const nomes = { tempo: 'A tempo', atrasado: 'Atrasado', cancelado: 'Cancelado', concluido: 'Chegada efetuada', partiu: 'Partiu' };
+  document.getElementById('modal-voo-box').innerHTML = `
+    <div class="detalhe-head">
+      <div class="voo-logo">${v.iata}</div>
+      <div>
+        <div style="font-weight:800;font-size:1.02rem;">${escapeHtml(v.comp)}</div>
+        <div style="font-size:.75rem;color:var(--text-soft);font-family:var(--font-mono);">${v.num}</div>
+      </div>
+    </div>
+    <div class="detalhe-row"><span class="label">Aeronave</span><span class="value">${v.ac}</span></div>
+    <div class="detalhe-row"><span class="label">Hora prevista</span><span class="value">${v.chegada}</span></div>
+    <div class="detalhe-row"><span class="label">Estado</span><span class="value">${nomes[v.estado] || v.estado}</span></div>
+    <div class="btn-group"><button class="btn-cancel" onclick="document.getElementById('modal-voo').classList.remove('active')">Fechar</button></div>
+  `;
+  document.getElementById('modal-voo').classList.add('active');
+}
+
+function atualizarResumo() {
+  const ids = ['total-voos', 'ontime-count', 'delayed-count', 'cancelled-count', 'concluido-count', 'partiu-count'];
+  if (!voosAtuais.length) { ids.forEach(id => document.getElementById(id).innerText = '0'); return; }
+  document.getElementById('total-voos').innerText = voosAtuais.length;
+  document.getElementById('ontime-count').innerText = voosAtuais.filter(v => v.estado === 'tempo').length;
+  document.getElementById('delayed-count').innerText = voosAtuais.filter(v => v.estado === 'atrasado').length;
+  document.getElementById('cancelled-count').innerText = voosAtuais.filter(v => v.estado === 'cancelado').length;
+  document.getElementById('concluido-count').innerText = voosAtuais.filter(v => v.estado === 'concluido').length;
+  document.getElementById('partiu-count').innerText = voosAtuais.filter(v => v.estado === 'partiu').length;
+}
+
+function filtrarVoos(tipo, el) {
+  filtroAtual = tipo;
+  document.querySelectorAll('.filtros-container .btn-filtro').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  renderVoos();
+}
+
+// =====================================================================
+//  SINCRONIZAÇÃO FIREBASE (com fallback para dados locais)
+// =====================================================================
+const PATH_EQUIPAS = 'equipasLimpeza';
+const PATH_COLABORADORES = 'colaboradores';
+const PATH_REGISTOS = 'registosLimpeza';
+const PATH_CONTACTOS = 'contactosSpitfire';
+
+function lerDadosFirebase(path, callback) {
+  if (!db) {
+    callback(null);
+    return;
+  }
+  db.ref(path).on('value', snapshot => callback(snapshot.val()));
+}
+
+function escreverDadosFirebase(path, data) {
+  if (!db) return;
+  db.ref(path).set(data);
+}
+
+if (db) {
+  db.ref('.info/connected').on('value', snap => {
+    const dot = document.getElementById('sync-dot');
+    if (!dot) return;
+    const online = snap.val() === true;
+    dot.classList.toggle('online', online);
+    dot.classList.toggle('offline', !online);
+    dot.title = online ? 'Sincronizado' : 'Sem ligação — dados podem estar desatualizados';
+  });
+}
+
+// =====================================================================
+//  COLABORADORES
+// =====================================================================
+let colaboradores = [];
+let colaboradoresCarregado = false;
+const FUNCOES = ['Lixo', 'Limpar Galleys', 'Camas', 'Cintos / Bolsas dos Bancos', 'Casas de Banho', 'Dressing', 'Aspirar', 'CC', 'Motorista', 'Carrinha do Lixo'];
+
+function iniciarListenersColaboradores() {
+  lerDadosFirebase(PATH_COLABORADORES, data => {
+    colaboradores = data ? Object.values(data).filter(c => c.nome && c.nome.trim() !== '') : [];
+    colaboradoresCarregado = true;
+    if (document.getElementById('sub-colaboradores')?.classList.contains('active')) renderizarColaboradores();
+    if (document.getElementById('sub-equipas')?.classList.contains('active')) renderizarCarrinhas();
+    if (document.getElementById('sub-mensal')?.classList.contains('active')) { preencherSelectPessoasMensal(); atualizarGraficosMensais(); }
+  });
+}
+
+function guardarColaboradores() {
+  const obj = {};
+  colaboradores.forEach((c, i) => obj[i] = c);
+  escreverDadosFirebase(PATH_COLABORADORES, obj);
+}
+
+function getNomesColaboradores() { return colaboradores.map(c => c.nome); }
+
+function renderizarColaboradores() {
+  const container = document.getElementById('colaboradores-container');
+  if (!container) return;
+  if (!colaboradoresCarregado) { container.innerHTML = '<div class="sync-state">A sincronizar dados…</div>'; return; }
+  if (colaboradores.length === 0) { container.innerHTML = '<div class="empty-state"><span class="emoji">👥</span>Nenhum colaborador registado.</div>'; return; }
+
+  const isAdmin = userRole === 'admin';
+  container.innerHTML = colaboradores.map(c => {
+    const dataFormatada = c.dataEntrada ? new Date(c.dataEntrada).toLocaleDateString('pt-PT') : '—';
+    return `
+      <div class="colaborador-item">
+        <div class="colaborador-info">
+          <strong>${escapeHtml(c.nome)}</strong>
+          <small>Entrada: ${dataFormatada}</small>
+          <small>⏰ ${c.horaInicio || '—'} – ${c.horaFim || '—'}</small>
+        </div>
+        <div class="colaborador-acoes">
+          ${isAdmin ? `<button class="btn-filtro" onclick="editarColaborador('${c.id}')">✏️</button>` : ''}
+          ${isAdmin ? `<button class="btn-filtro danger" onclick="removerColaborador('${c.id}')">🗑️</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+let editandoColaboradorId = null;
+
+function abrirModalAdicionarColaborador() {
+  if (userRole !== 'admin') return;
+  editandoColaboradorId = null;
+  document.getElementById('modal-colaborador-titulo').textContent = '➕ Adicionar Colaborador';
+  document.getElementById('edit-colaborador-id').value = '';
+  ['input-col-nome', 'input-col-data', 'input-col-hora-inicio', 'input-col-hora-fim'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('erro-colaborador').textContent = '';
+  document.getElementById('modal-colaborador').classList.add('active');
+}
+
+function editarColaborador(id) {
+  if (userRole !== 'admin') return;
+  const col = colaboradores.find(c => String(c.id) === String(id));
+  if (!col) { toast('Colaborador não encontrado.', 'error'); return; }
+  editandoColaboradorId = String(id);
+  document.getElementById('modal-colaborador-titulo').textContent = '✏️ Editar Colaborador';
+  document.getElementById('edit-colaborador-id').value = editandoColaboradorId;
+  document.getElementById('input-col-nome').value = col.nome || '';
+  document.getElementById('input-col-data').value = col.dataEntrada || '';
+  document.getElementById('input-col-hora-inicio').value = col.horaInicio || '';
+  document.getElementById('input-col-hora-fim').value = col.horaFim || '';
+  document.getElementById('erro-colaborador').textContent = '';
+  document.getElementById('modal-colaborador').classList.add('active');
+}
+
+function fecharModalColaborador() { document.getElementById('modal-colaborador').classList.remove('active'); }
+
+function guardarColaborador() {
+  if (userRole !== 'admin') return;
+  const nome = document.getElementById('input-col-nome').value.trim();
+  const dataEntrada = document.getElementById('input-col-data').value;
+  const horaInicio = document.getElementById('input-col-hora-inicio').value;
+  const horaFim = document.getElementById('input-col-hora-fim').value;
+  const erro = document.getElementById('erro-colaborador');
+
+  if (!nome) { erro.textContent = 'O nome é obrigatório.'; return; }
+  if (colaboradores.some(c => c.nome.toLowerCase() === nome.toLowerCase() && c.id !== editandoColaboradorId)) {
+    erro.textContent = 'Já existe um colaborador com este nome.'; return;
+  }
+
+  if (editandoColaboradorId) {
+    const idx = colaboradores.findIndex(c => String(c.id) === String(editandoColaboradorId));
+    if (idx !== -1) {
+      const antigoNome = colaboradores[idx].nome;
+      Object.assign(colaboradores[idx], { nome, dataEntrada, horaInicio, horaFim });
+      guardarColaboradores();
+      actualizarNomeEmDependencias(antigoNome, nome);
+      toast('Colaborador atualizado.', 'success');
+    }
+  } else {
+    colaboradores.push({ id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5), nome, dataEntrada, horaInicio, horaFim });
+    guardarColaboradores();
+    toast('Colaborador adicionado.', 'success');
+  }
+  fecharModalColaborador();
+  renderizarColaboradores();
+  if (document.getElementById('sub-equipas').classList.contains('active')) renderizarCarrinhas();
+  if (document.getElementById('sub-mensal').classList.contains('active')) { preencherSelectPessoasMensal(); atualizarGraficosMensais(); }
+}
+
+function actualizarNomeEmDependencias(nomeAntigo, nomeNovo) {
+  if (nomeAntigo === nomeNovo) return;
+  registos.forEach(r => { if (r.pessoa === nomeAntigo) r.pessoa = nomeNovo; });
+  guardarRegistos();
+  equipas.forEach(c => c.pessoas.forEach(p => { if (p.pessoa === nomeAntigo) p.pessoa = nomeNovo; }));
+  guardarEquipas();
+}
+
+async function removerColaborador(id) {
+  if (userRole !== 'admin') return;
+  const col = colaboradores.find(c => String(c.id) === String(id));
+  if (!col) { toast('Colaborador não encontrado.', 'error'); return; }
+  const ok = await confirmar(`Remover "${col.nome}"? Todos os registos e atribuições nas carrinhas serão removidos.`, '🗑️ Remover colaborador');
+  if (!ok) return;
+
+  registos = registos.filter(r => r.pessoa !== col.nome);
+  guardarRegistos();
+  equipas.forEach(c => { c.pessoas = c.pessoas.filter(p => p.pessoa !== col.nome); });
+  guardarEquipas();
+  colaboradores = colaboradores.filter(c => String(c.id) !== String(id));
+  guardarColaboradores();
+
+  renderizarColaboradores();
+  toast('Colaborador removido.', 'success');
+  if (document.getElementById('sub-equipas').classList.contains('active')) renderizarCarrinhas();
+  if (document.getElementById('sub-diario').classList.contains('active')) atualizarRegistoDiario();
+  if (document.getElementById('sub-resumo').classList.contains('active')) renderizarResumo();
+  if (document.getElementById('sub-mensal').classList.contains('active')) { preencherSelectPessoasMensal(); atualizarGraficosMensais(); }
+}
+
+// =====================================================================
+//  EQUIPAS / CARRINHAS
+// =====================================================================
+let equipas = [];
+let equipasCarregado = false;
+
+function iniciarListenersEquipas() {
+  lerDadosFirebase(PATH_EQUIPAS, data => {
+    equipas = data ? Object.values(data).filter(c => c.pessoas && Array.isArray(c.pessoas)) : [];
+    equipas.forEach(c => c.pessoas.forEach(p => { if (!p.companhia) p.companhia = ''; }));
+    equipasCarregado = true;
+    document.getElementById('total-carrinhas').textContent = equipas.length;
+    if (document.getElementById('sub-equipas')?.classList.contains('active')) renderizarCarrinhas();
+    if (document.getElementById('sub-diario')?.classList.contains('active')) atualizarRegistoDiario();
+    if (document.getElementById('sub-resumo')?.classList.contains('active')) renderizarResumo();
+  });
+}
+
+function guardarEquipas() {
+  const obj = {};
+  equipas.forEach((c, i) => obj[i] = c);
+  escreverDadosFirebase(PATH_EQUIPAS, obj);
+}
+
+function getNumerosCarrinha() { return equipas.map(c => c.nome).filter(n => /^\d+$/.test(n)); }
+
+function gerarOptionsCompanhia(selected) {
+  const companhias = [...new Set(VOOS_FIXOS.map(v => v.comp))].sort();
+  return '<option value="">--</option>' + companhias.map(c => `<option value="${escapeHtml(c)}" ${c === selected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+}
+
+function renderizarCarrinhas() {
+  const container = document.getElementById('carrinhas-container');
+  if (!container) return;
+  document.getElementById('total-carrinhas').textContent = equipas.length;
+
+  const btnContainer = document.getElementById('btn-adicionar-carrinha-container');
+  const isAdmin = userRole === 'admin';
+  if (isAdmin && equipas.length < 10) btnContainer.innerHTML = '<button class="btn-filtro" onclick="abrirModalAdicionarCarrinha()">+ Adicionar</button>';
+  else if (isAdmin) btnContainer.innerHTML = '<span class="limit-note">Limite de 10 carrinhas atingido.</span>';
+  else btnContainer.innerHTML = '';
+
+  if (!equipasCarregado) { container.innerHTML = '<div class="sync-state">A sincronizar dados…</div>'; return; }
+  if (equipas.length === 0) { container.innerHTML = '<div class="empty-state"><span class="emoji">🚐</span>Nenhuma carrinha adicionada.</div>'; return; }
+
+  const nomesCol = getNomesColaboradores();
+  container.innerHTML = equipas.map((carrinha, idx) => {
+    const numPessoas = carrinha.pessoas.length;
+    return `
+      <div class="carrinha-card">
+        <div class="carrinha-header">
+          <span class="carrinha-nome">🚐 Carrinha ${escapeHtml(carrinha.nome)}</span>
+          <span class="badge">${numPessoas}/10</span>
+          ${isAdmin ? `<button class="btn-filtro" onclick="resetarCarrinha(${idx})">🔄 Reset</button>` : ''}
+          ${isAdmin ? `<button class="btn-filtro danger" onclick="removerCarrinha(${idx})">🗑️</button>` : ''}
+        </div>
+        <div class="pessoa-lista">
+          ${carrinha.pessoas.map((p, pi) => `
+            <div class="pessoa-lista-item">
+              <span><strong>${escapeHtml(p.pessoa)}</strong> · ${escapeHtml(p.funcao)} · ${escapeHtml(p.companhia)}</span>
+              ${isAdmin ? `<button class="btn-remover" onclick="removerPessoa(${idx}, ${pi})">✕</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+        ${isAdmin && numPessoas < 10 ? `
+          <div class="form-adicionar-pessoa">
+            <select id="select-pessoa-${idx}">${nomesCol.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('')}</select>
+            <select id="select-funcao-${idx}">${FUNCOES.map(f => `<option value="${f}">${f}</option>`).join('')}</select>
+            <select id="select-companhia-${idx}">${gerarOptionsCompanhia('')}</select>
+            <button class="btn-guardar" onclick="adicionarPessoaCompleto(${idx})">➕</button>
+          </div>
+        ` : (isAdmin && numPessoas >= 10 ? '<span class="limit-note">Limite de 10 pessoas atingido</span>' : '')}
+      </div>
+    `;
+  }).join('');
+}
+
+async function resetarCarrinha(idx) {
+  if (userRole !== 'admin') return;
+  const nomeCarrinha = equipas[idx].nome;
+  const ok = await confirmar(`Remover todas as pessoas da carrinha "${nomeCarrinha}"? O nome da carrinha é mantido.`, '🔄 Reset de carrinha');
+  if (!ok) return;
+  equipas[idx].pessoas = [];
+  guardarEquipas();
+  const hoje = new Date().toISOString().split('T')[0];
+  registos = registos.filter(r => !(r.data && r.data.startsWith(hoje) && r.carrinha === nomeCarrinha));
+  guardarRegistos();
+  toast('Carrinha reiniciada.', 'success');
+}
+
+function abrirModalAdicionarCarrinha() {
+  if (userRole !== 'admin') return;
+  document.getElementById('input-numero-carrinha').value = '';
+  document.getElementById('erro-numero-carrinha').textContent = '';
+  document.getElementById('modal-carrinha').classList.add('active');
+  document.getElementById('input-numero-carrinha').focus();
+}
+function fecharModalCarrinha() { document.getElementById('modal-carrinha').classList.remove('active'); }
+
+function guardarCarrinha() {
+  if (userRole !== 'admin') return;
+  const input = document.getElementById('input-numero-carrinha');
+  const erro = document.getElementById('erro-numero-carrinha');
+  const valor = input.value.trim();
+  if (!valor) { erro.textContent = 'Por favor, insira um número.'; return; }
+  if (!/^\d+$/.test(valor)) { erro.textContent = 'Apenas números são permitidos.'; return; }
+  if (getNumerosCarrinha().includes(valor)) { erro.textContent = 'Este número já está em uso.'; return; }
+  if (equipas.length >= 10) { erro.textContent = 'Limite máximo de 10 carrinhas.'; return; }
+  equipas.push({ id: Date.now(), nome: valor, pessoas: [] });
+  guardarEquipas();
+  fecharModalCarrinha();
+  toast('Carrinha adicionada.', 'success');
+}
+
+async function removerCarrinha(idx) {
+  if (userRole !== 'admin') return;
+  const ok = await confirmar(`Remover a carrinha "${equipas[idx].nome}" e todas as suas pessoas?`, '🗑️ Remover carrinha');
+  if (!ok) return;
+  equipas.splice(idx, 1);
+  guardarEquipas();
+  toast('Carrinha removida.', 'success');
+}
+
+function adicionarPessoaCompleto(idx) {
+  if (userRole !== 'admin') return;
+  const pessoa = document.getElementById(`select-pessoa-${idx}`).value;
+  const funcao = document.getElementById(`select-funcao-${idx}`).value;
+  const companhia = document.getElementById(`select-companhia-${idx}`).value;
+  if (!pessoa || !funcao || !companhia) { toast('Preencha pessoa, função e companhia.', 'error'); return; }
+  if (!getNomesColaboradores().includes(pessoa)) { toast('Este colaborador já não existe. Atualize a página.', 'error'); return; }
+  if (equipas[idx].pessoas.length >= 10) { toast('Máximo de 10 pessoas por carrinha.', 'error'); return; }
+
+  equipas[idx].pessoas.push({ pessoa, funcao, companhia });
+  guardarEquipas();
+  registos.push({ data: new Date().toISOString(), pessoa, funcao, companhia, carrinha: equipas[idx].nome });
+  guardarRegistos();
+  toast(`${pessoa} adicionado à carrinha ${equipas[idx].nome}.`, 'success');
+}
+
+async function removerPessoa(idx, pIdx) {
+  if (userRole !== 'admin') return;
+  const nome = equipas[idx].pessoas[pIdx].pessoa;
+  const ok = await confirmar(`Remover "${nome}" da carrinha ${equipas[idx].nome}?`, '✕ Remover pessoa');
+  if (!ok) return;
+  equipas[idx].pessoas.splice(pIdx, 1);
+  guardarEquipas();
+  toast('Pessoa removida da carrinha.', 'success');
+}
+
+// =====================================================================
+//  REGISTO DIÁRIO
+// =====================================================================
+let registos = [];
+let registosCarregado = false;
+
+function iniciarListenersRegistos() {
+  lerDadosFirebase(PATH_REGISTOS, data => {
+    registos = data ? Object.values(data).filter(r => r.data && r.pessoa && r.funcao) : [];
+    registos.forEach(r => { if (!r.companhia) r.companhia = ''; });
+    registosCarregado = true;
+    if (document.getElementById('sub-diario')?.classList.contains('active')) atualizarRegistoDiario();
+    if (document.getElementById('sub-resumo')?.classList.contains('active')) renderizarResumo();
+    if (document.getElementById('sub-mensal')?.classList.contains('active')) { preencherSelectPessoasMensal(); atualizarGraficosMensais(); }
+  });
+}
+
+function guardarRegistos() {
+  const obj = {};
+  registos.forEach((r, i) => obj[i] = r);
+  escreverDadosFirebase(PATH_REGISTOS, obj);
+}
+
+function atualizarRegistoDiario() {
+  const container = document.getElementById('registos-diario-container');
+  if (!container) return;
+  if (!registosCarregado) { container.innerHTML = '<div class="sync-state">A sincronizar dados…</div>'; return; }
+
+  const hoje = new Date().toISOString().split('T')[0];
+  const diarios = registos.filter(r => r.data && r.data.startsWith(hoje));
+  if (diarios.length === 0) { container.innerHTML = '<div class="empty-state"><span class="emoji">📅</span>Nenhum registo hoje.</div>'; return; }
+
+  const grupos = {};
+  diarios.forEach(r => (grupos[r.carrinha] ??= []).push(r));
+  Object.values(grupos).forEach(lista => lista.sort((a, b) => new Date(b.data) - new Date(a.data)));
+
+  const isAdmin = userRole === 'admin';
+  container.innerHTML = Object.keys(grupos).sort().map(carrinha => {
+    const lista = grupos[carrinha];
+    return `
+      <div class="registos-diario-carrinha">
+        <div class="carrinha-titulo">
+          <div class="left"><span>🚐 ${escapeHtml(carrinha)}</span><span class="count">(${lista.length})</span></div>
+          ${isAdmin ? `<button class="btn-filtro secundario" onclick="copiarDiarioCarrinha('${carrinha}')">📋 Copiar</button>` : ''}
+        </div>
+        ${lista.map(r => `
+          <div class="registro-item">
+            <span><span class="hora">${new Date(r.data).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span>
+            <strong>${escapeHtml(r.pessoa)}</strong> · ${escapeHtml(r.funcao)} · ${escapeHtml(r.companhia)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+// =====================================================================
+//  COPIAR (admin)
+// =====================================================================
+function copiarDiarioCarrinha(nome) {
+  if (userRole !== 'admin') return;
+  const hoje = new Date().toISOString().split('T')[0];
+  const diarios = registos.filter(r => r.data && r.data.startsWith(hoje) && r.carrinha === nome);
+  if (diarios.length === 0) { toast(`Nenhum registo para a carrinha ${nome} hoje.`, 'error'); return; }
+  let texto = `Registo Diário - Carrinha ${nome} - ${new Date().toLocaleDateString('pt-PT')}\n\n`;
+  diarios.forEach(r => {
+    const hora = new Date(r.data).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    texto += `${hora} - ${r.pessoa} | ${r.funcao} | ${r.companhia}\n`;
+  });
+  texto += `\nTotal de registos: ${diarios.length}`;
+  mostrarModalCopiar(texto, `📋 Copiar - Carrinha ${nome}`);
+}
+
+function copiarDiarioCompleto() {
+  if (userRole !== 'admin') return;
+  const hoje = new Date().toISOString().split('T')[0];
+  const diarios = registos.filter(r => r.data && r.data.startsWith(hoje));
+  if (diarios.length === 0) { toast('Nenhum registo hoje.', 'error'); return; }
+  let texto = `Registo Diário - ${new Date().toLocaleDateString('pt-PT')}\n\n`;
+  const grupos = {};
+  diarios.forEach(r => (grupos[r.carrinha] ??= []).push(r));
+  Object.keys(grupos).sort().forEach(carrinha => {
+    texto += `Carrinha ${carrinha}:\n`;
+    grupos[carrinha].forEach(r => {
+      const hora = new Date(r.data).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      texto += `  ${hora} - ${r.pessoa} | ${r.funcao} | ${r.companhia}\n`;
+    });
+    texto += '\n';
+  });
+  texto += `Total de registos: ${diarios.length}`;
+  mostrarModalCopiar(texto, '📋 Copiar - Registo Diário (Todas)');
+}
+
+function mostrarModalCopiar(texto, titulo) {
+  document.getElementById('modal-copiar-texto').value = texto;
+  document.getElementById('modal-copiar-titulo').textContent = titulo;
+  document.getElementById('modal-copiar').classList.add('active');
+}
+function fecharModalCopiar() { document.getElementById('modal-copiar').classList.remove('active'); }
+
+function copiarTextoClipboard() {
+  const textarea = document.getElementById('modal-copiar-texto');
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    toast('Texto copiado!', 'success');
+  } catch (e) {
+    navigator.clipboard.writeText(textarea.value)
+      .then(() => toast('Texto copiado!', 'success'))
+      .catch(() => toast('Não foi possível copiar. Selecione o texto manualmente.', 'error'));
+  }
+}
+
+// =====================================================================
+//  RESUMO DIÁRIO (histórico)
+// =====================================================================
+function renderizarResumo() {
+  const container = document.getElementById('resumo-container');
+  if (!container) return;
+  if (!registosCarregado) { container.innerHTML = '<div class="sync-state">A sincronizar dados…</div>'; return; }
+
+  const dias = {};
+  registos.forEach(r => {
+    const data = r.data ? r.data.split('T')[0] : '';
+    if (data) (dias[data] ??= []).push(r);
+  });
+  const datasOrdenadas = Object.keys(dias).sort().reverse();
+  if (datasOrdenadas.length === 0) { container.innerHTML = '<div class="empty-state"><span class="emoji">📊</span>Nenhum registo disponível.</div>'; return; }
+
+  container.innerHTML = datasOrdenadas.map(data => {
+    const registosDia = dias[data];
+    const dataFormatada = new Date(data + 'T00:00:00').toLocaleDateString('pt-PT', { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' });
+    const carrinhas = {};
+    registosDia.forEach(r => (carrinhas[r.carrinha] ??= []).push(r));
+
+    return `
+      <div class="resumo-dia">
+        <div class="dia-titulo"><span>📅 ${dataFormatada}</span><span class="total">${registosDia.length} registo${registosDia.length > 1 ? 's' : ''}</span></div>
+        ${Object.keys(carrinhas).sort().map(carrinha => {
+          const lista = carrinhas[carrinha];
+          return `
+            <div class="resumo-carrinha">
+              <div class="carrinha-nome">🚐 ${escapeHtml(carrinha)} (${lista.length})</div>
+              ${lista.map(r => `
+                <div class="pessoa-item">
+                  <span class="hora">${new Date(r.data).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span>
+                  <strong>${escapeHtml(r.pessoa)}</strong> · ${escapeHtml(r.funcao)} · ${escapeHtml(r.companhia)}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+// =====================================================================
+//  REGISTO MENSAL
+// =====================================================================
+let chartAeronavesMensal = null, chartFuncoesMensal = null;
+
+function preencherSelectMeses() {
+  const select = document.getElementById('mes-select');
+  if (!select) return;
+  const agora = new Date();
+  let html = '<option value="todos">Todos os meses</option>';
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(agora.getFullYear(), agora.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    html += `<option value="${key}">${d.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' })}</option>`;
+  }
+  select.innerHTML = html;
+  select.value = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function preencherSelectPessoasMensal() {
+  const select = document.getElementById('pessoa-select-mensal');
+  if (!select) return;
+  const pessoasComRegistos = [...new Set(registos.map(r => r.pessoa).filter(Boolean))].sort();
+  const nomesCol = getNomesColaboradores();
+  const pessoasValidas = pessoasComRegistos.filter(p => nomesCol.includes(p));
+  select.innerHTML = '<option value="todas">Todas</option>' + pessoasValidas.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+}
+
+function contarPorChave(lista, chave) {
+  const contagem = {};
+  lista.forEach(r => { contagem[r[chave]] = (contagem[r[chave]] || 0) + 1; });
+  return contagem;
+}
+
+function criarGraficoPizza(canvasId, dados, titulo, instanciaAtual) {
+  if (instanciaAtual) instanciaAtual.destroy();
+  const labels = Object.keys(dados);
+  const valores = Object.values(dados);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  return new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels.length ? labels : ['Sem dados'],
+      datasets: [{ data: labels.length ? valores : [1], backgroundColor: ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa', '#fb923c', '#2dd4bf', '#f472b6', '#facc15', '#94a3b8'] }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: true, text: titulo } } }
+  });
+}
+
+function atualizarGraficosMensais() {
+  const mes = document.getElementById('mes-select').value;
+  const pessoa = document.getElementById('pessoa-select-mensal').value;
+  let filtrados = registos;
+  if (mes !== 'todos') {
+    filtrados = filtrados.filter(r => {
+      const d = new Date(r.data);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === mes;
+    });
+  }
+  if (pessoa !== 'todas') filtrados = filtrados.filter(r => r.pessoa === pessoa);
+
+  chartAeronavesMensal = criarGraficoPizza('chart-aeronaves-mensal', contarPorChave(filtrados, 'companhia'), 'Companhias Aéreas', chartAeronavesMensal);
+  chartFuncoesMensal = criarGraficoPizza('chart-funcoes-mensal', contarPorChave(filtrados, 'funcao'), 'Funções', chartFuncoesMensal);
+}
+
+// =====================================================================
+//  CONTACTOS
+// =====================================================================
+const CONTACTOS_DEFAULT = { pda1: '911000111', pda2: '922000222', pda3: '933000333', supervisor: '944000444', emergencia: '965000555' };
+let contactos = { ...CONTACTOS_DEFAULT };
+
+function iniciarListenersContactos() {
+  lerDadosFirebase(PATH_CONTACTOS, data => {
+    contactos = data ? { ...CONTACTOS_DEFAULT, ...data } : { ...CONTACTOS_DEFAULT };
+    renderizarContactos();
+  });
+}
+
+function guardarContactos() { escreverDadosFirebase(PATH_CONTACTOS, contactos); }
+
+function formatarNumero(num) {
+  const limpo = num.replace(/\D/g, '');
+  if (limpo.length <= 3) return limpo;
+  if (limpo.length <= 6) return limpo.replace(/(\d{3})(\d{1,3})/, '$1 $2');
+  return limpo.replace(/(\d{3})(\d{3})(\d{1,4})/, '$1 $2 $3');
+}
+
+function renderizarContactos() {
+  const grid = document.getElementById('contact-grid');
+  const emerg = document.getElementById('emergency-contact');
+  if (!grid || !emerg) return;
+  const linhas = [['pda1', '📱', 'PDA 1'], ['pda2', '📱', 'PDA 2'], ['pda3', '📱', 'PDA 3'], ['supervisor', '📱', 'Supervisor']];
+  grid.innerHTML = linhas.map(([id, icon, label]) => `
+    <a class="contact-item" href="tel:${contactos[id]}" id="link-${id}">
+      <span class="contact-icon">${icon}</span>
+      <span class="contact-label">${label}</span>
+      <span class="contact-number" id="num-${id}">${formatarNumero(contactos[id])}</span>
+    </a>
+  `).join('');
+  emerg.href = `tel:${contactos.emergencia}`;
+  emerg.innerHTML = `
+    <span class="contact-icon">🚨</span>
+    <span class="contact-label">Contacto de emergência</span>
+    <span class="contact-number" id="num-emergencia">${formatarNumero(contactos.emergencia)}</span>
+  `;
+}
+
+function entrarModoEdicao() {
+  if (userRole !== 'admin') return;
+  ['pda1', 'pda2', 'pda3', 'supervisor', 'emergencia'].forEach(id => {
+    const el = document.getElementById(`num-${id}`);
+    if (!el) return;
+    const input = document.createElement('input');
+    input.type = 'tel';
+    input.value = contactos[id];
+    input.className = 'contact-input';
+    input.id = `input-${id}`;
+    el.replaceWith(input);
+  });
+  document.getElementById('btn-editar-contactos').style.display = 'none';
+  document.getElementById('btn-guardar-contactos').style.display = 'inline-block';
+}
+
+function sairModoEdicao() {
+  if (userRole !== 'admin') return;
+  ['pda1', 'pda2', 'pda3', 'supervisor', 'emergencia'].forEach(id => {
+    const input = document.getElementById(`input-${id}`);
+    if (!input) return;
+    const valor = input.value.replace(/\D/g, '');
+    if (valor.length > 0) contactos[id] = valor;
+    const span = document.createElement('span');
+    span.className = 'contact-number';
+    span.id = `num-${id}`;
+    span.textContent = formatarNumero(contactos[id]);
+    input.replaceWith(span);
+  });
+  guardarContactos();
+  document.getElementById('btn-editar-contactos').style.display = 'inline-block';
+  document.getElementById('btn-guardar-contactos').style.display = 'none';
+  toast('Contactos atualizados.', 'success');
+}
+
+// =====================================================================
+//  DEFINIÇÕES — tema, som, notificações
+// =====================================================================
+function definirTema(modo) {
+  document.body.classList.remove('dark', 'high-contrast');
+  if (modo === 'dark') document.body.classList.add('dark');
+  if (modo === 'contrast') document.body.classList.add('high-contrast');
+  localStorage.setItem('tema', modo);
+  atualizarPerfil();
+  atualizarBotoesTema();
+}
+
+function atualizarBotoesTema() {
+  const modo = localStorage.getItem('tema') || 'light';
+  document.querySelectorAll('.tema-opcao').forEach(b => b.classList.toggle('active', b.dataset.modo === modo));
+}
+
+function alternarSom() {
+  audioAtivo = !audioAtivo;
+  localStorage.setItem('som', audioAtivo ? '1' : '0');
+  atualizarSwitchSom();
+  toast(audioAtivo ? 'Som de alertas ativado.' : 'Som de alertas desativado.');
+}
+function atualizarSwitchSom() {
+  document.getElementById('switch-som')?.classList.toggle('on', audioAtivo);
+}
+
+function abrirSettings() {
+  atualizarBotoesTema();
+  atualizarSwitchSom();
+  atualizarBotaoNotif();
+  document.getElementById('modal-settings').classList.add('active');
+}
+function fecharSettings() { document.getElementById('modal-settings').classList.remove('active'); }
+
+// =====================================================================
+//  LIMPEZA AUTOMÁTICA DIÁRIA (Firebase)
+// =====================================================================
+function limparRegistosAntigos() {
+  const hoje = new Date().toISOString().split('T')[0];
+  const novos = registos.filter(r => r.data && r.data.startsWith(hoje));
+  if (novos.length !== registos.length) { registos = novos; guardarRegistos(); }
+}
+
+function agendarLimpezaDiaria() {
+  const agora = new Date();
+  const proxima2 = new Date(agora);
+  proxima2.setHours(2, 0, 0, 0);
+  if (agora >= proxima2) proxima2.setDate(proxima2.getDate() + 1);
+  setTimeout(() => { limparRegistosAntigos(); agendarLimpezaDiaria(); }, proxima2 - agora);
+}
+
+// =====================================================================
+//  RELÓGIO
+// =====================================================================
+function atualizarRelogio() {
+  const agora = new Date();
+  const hh = String(agora.getHours()).padStart(2, '0');
+  const mm = String(agora.getMinutes()).padStart(2, '0');
+  document.getElementById('relogio').innerHTML = `${hh}<span class="blink">:</span>${mm}`;
+  document.getElementById('data-hoje').innerText = agora.toLocaleDateString('pt-PT', { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' });
+}
+
+// =====================================================================
+//  INICIALIZAÇÃO
+// =====================================================================
+function iniciarApp() {
+  document.getElementById('login-wrapper').classList.add('hidden');
+  document.getElementById('app').style.display = 'block';
+  atualizarPerfil();
+  atualizarRelogio();
+  construirListas();
+  renderVoos();
+  atualizarResumo();
+  pedirPermissaoNotificacoes();
+
+  clearInterval(intervalRelogio);
+  intervalRelogio = setInterval(atualizarRelogio, 1000);
+  clearInterval(intervalTempo);
+  intervalTempo = setInterval(refreshUI, 60000);
+
+  iniciarListenersColaboradores();
+  iniciarListenersEquipas();
+  iniciarListenersRegistos();
+  iniciarListenersContactos();
+
+  preencherSelectMeses();
+  document.querySelector('#page-limpeza .sub-nav-tab')?.click();
+  document.querySelector('#page-colaboradores .sub-nav-tab')?.click();
+
+  agendarLimpezaDiaria();
+}
+
+(function () {
+  const modo = localStorage.getItem('tema') || 'light';
+  if (modo === 'dark') document.body.classList.add('dark');
+  if (modo === 'contrast') document.body.classList.add('high-contrast');
+  checkSession();
+})();
+
+document.getElementById('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('usr').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pwd').focus(); });
+</script>
+</body>
+</html>
